@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Local config and secrets
+.env
+
+# SQLite database (created at runtime)
+database/*.db
+
+# Uploaded crop photos (user data)
+uploads/*
+!uploads/.gitignore
+
+# Virtual environment
+venv/
+.venv/
