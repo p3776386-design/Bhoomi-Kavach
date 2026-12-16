@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <h2><i class="bi bi-phone"></i> {{ t('login_title') }}</h2>
+    <p class="muted">{{ t('tagline') }}</p>
+    <form method="POST" action="/login">
+    {{ csrf_field }}
+      <label for="phone">{{ t('login_phone') }}</label>
+      <input type="tel" id="phone" name="phone" pattern="[6-9]{2}[0-9]{8}" maxlength="10"
+             placeholder="10-digit mobile number" required autofocus>
+      <button type="submit" class="btn btn-primary btn-block">{{ t('login_send_otp') }}</button>
+    </form>
+    <p class="muted center">New here? <a href="/register">{{ t('nav_register') }}</a></p>
+  </div>
+</section>
+{% endblock %}

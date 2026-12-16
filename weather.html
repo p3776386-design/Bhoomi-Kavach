@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ t('weather_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1><i class="bi bi-cloud-sun-rain"></i> {{ t('weather_title') }}</h1>
+
+  <form method="GET" action="/weather" class="card form-card weather-form">
+    <label for="location">Village / District / City</label>
+    <div class="weather-form-row">
+      <input type="text" id="location" name="location" value="{{ location }}" placeholder="e.g. Thanjavur" required>
+      <button type="submit" class="btn btn-primary">Check weather</button>
+    </div>
+  </form>
+
+  {% if weather %}
+    {% if weather.warnings %}
+      <div class="warning-banner">
+        <h2><i class="bi bi-exclamation-octagon"></i> {{ t('weather_do_not_apply') }}</h2>
+        <ul>
+          {% for w in weather.warnings %}<li>{{ w }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="ok-banner">
+        <h2><i class="bi bi-check-circle"></i> No weather warning in the next 24 hours</h2>
+        <p>Rain is not forecast and wind is within the warning threshold. Still follow the
+          product label and local guidance.</p>
+      </div>
+    {% endif %}
+
+    <div class="card full-width">
+      <h3>Forecast for {{ weather.location }}</h3>
+      <div class="grid cards-4">
+        <div class="stat"><i class="bi bi-thermometer-half"></i><strong>{{ weather.temperature }}°C</strong><span>Temperature</span></div>
+        <div class="stat"><i class="bi bi-humidity"></i><strong>{{ weather.humidity }}%</strong><span>Humidity</span></div>
+        <div class="stat"><i class="bi bi-wind"></i><strong>{{ weather.wind_speed }} km/h</strong><span>Wind now (max 24h: {{ weather.max_wind_24h }})</span></div>
+        <div class="stat"><i class="bi bi-cloud-rain"></i><strong>{{ 'Yes' if weather.rain_24h else 'No' }}</strong><span>Rain in next 24h</span></div>
+      </div>
+      <p class="muted small">Condition: {{ weather.condition }} — Last updated: {{ weather.updated_at }}</p>
+    </div>
+  {% elif location %}
+    <div class="grey-banner">
+      <h2><i class="bi bi-cloud-slash"></i> {{ t('weather_unavailable') }}</h2>
+      <p>We could not load a forecast for "{{ location }}". Missing weather data is never
+        treated as safe conditions — check locally before applying.</p>
+    </div>
+  {% endif %}
+
+  <div class="card full-width note-card">
+    <p class="muted"><i class="bi bi-info-circle"></i> {{ t('weather_note') }}</p>
+  </div>
+</section>
+{% endblock %}

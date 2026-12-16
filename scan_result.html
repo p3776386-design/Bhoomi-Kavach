@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Photo Result — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1><i class="bi bi-camera"></i> Photo Check Result</h1>
+  <div class="card full-width">
+    <img src="/uploads/{{ scan.filename }}" class="scan-img" alt="Uploaded crop photo">
+    {% if scan.ai_suggestion %}
+      <div class="ai-suggestion">
+        <span class="label label-demo">{{ t('scan_unconfirmed') }}</span>
+        <p>{{ scan.ai_suggestion }}</p>
+        <p class="muted small">This is an unconfirmed observation, not a diagnosis and not a
+          verified recommendation. No dose can come from a photo.</p>
+      </div>
+    {% else %}
+      <div class="grey-banner">
+        <p>{{ t('scan_unavailable') }}</p>
+      </div>
+    {% endif %}
+  </div>
+  <div class="center-cta">
+    <a href="/chat" class="btn btn-primary">Describe the issue to Bhoomi AI</a>
+  </div>
+</section>
+{% endblock %}

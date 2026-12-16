@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('scan_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1><i class="bi bi-camera"></i> {{ t('scan_title') }}</h1>
+  <p class="muted">Upload a crop photo for an optional, unconfirmed AI observation.
+    This is never a verified diagnosis and never produces fertilizer or pesticide doses.</p>
+
+  <form method="POST" action="/scan" enctype="multipart/form-data" class="card form-card" id="scanForm">
+    {{ csrf_field }}
+    <label for="photo">Choose photo (JPG, PNG or WEBP, max 5 MB)</label>
+    <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" required>
+    <div id="previewWrap" class="preview-wrap" style="display:none;">
+      <img id="previewImg" alt="Crop photo preview">
+      <button type="button" class="btn btn-outline btn-sm" id="removeBtn">Remove photo</button>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload & check</button>
+  </form>
+
+  <div class="card full-width note-card">
+    <p class="muted"><i class="bi bi-info-circle"></i>
+      {% if not ai_configured or true %}
+        {{ t('scan_unavailable') }}
+      {% endif %}
+      Any AI response is always labelled <strong>{{ t('scan_unconfirmed') }}</strong>.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  var input = document.getElementById('photo');
+  var wrap = document.getElementById('previewWrap');
+  var img = document.getElementById('previewImg');
+  input.addEventListener('change', function () {
+    var file = input.files[0];
+    if (!file) { wrap.style.display = 'none'; return; }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('This file is larger than 5 MB. Please choose a smaller photo.');
+      input.value = ''; wrap.style.display = 'none'; return;
+    }
+    img.src = URL.createObjectURL(file);
+    wrap.style.display = 'block';
+  });
+  document.getElementById('removeBtn').addEventListener('click', function () {
+    input.value = ''; wrap.style.display = 'none';
+  });
+</script>
+{% endblock %}

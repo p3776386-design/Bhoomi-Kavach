@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}OTP — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <h2><i class="bi bi-shield-lock"></i> {{ t('otp_title') }}</h2>
+    {% if session.get('demo_otp_display') %}
+      <div class="demo-banner">
+        <i class="bi bi-info-circle"></i> {{ t('otp_demo_note') }}
+        <div class="demo-otp">{{ session['demo_otp_display'] }}</div>
+      </div>
+    {% endif %}
+    <form method="POST" action="/otp">
+    {{ csrf_field }}
+      <label for="otp">6-digit OTP</label>
+      <input type="text" id="otp" name="otp" pattern="[0-9]{6}" maxlength="6"
+             inputmode="numeric" autocomplete="one-time-code" required autofocus>
+      <button type="submit" class="btn btn-primary btn-block">{{ t('otp_verify') }}</button>
+    </form>
+    <p class="muted center"><a href="/resend_otp">Resend OTP</a></p>
+  </div>
+</section>
+{% endblock %}

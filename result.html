@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Safety Result — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page">
+  <h1><i class="bi bi-clipboard2-check"></i> Safety Check Result</h1>
+
+  {% if check.is_demo %}
+    <div class="demo-banner big">
+      <i class="bi bi-exclamation-triangle"></i> <strong>DEMO - NOT VERIFIED</strong> —
+      this result comes from a fictional demonstration rule with made-up numbers.
+      It is NOT real agricultural advice.
+    </div>
+  {% endif %}
+
+  <!-- Animated safety meter -->
+  <div class="meter-card card">
+    <div class="meter-wrap {{ result.classification|lower }}">
+      <div class="meter-circle">
+        <i class="bi
+          {{ {'GREEN':'bi-check-circle','YELLOW':'bi-exclamation-triangle','RED':'bi-x-octagon','GREY':'bi-question-circle'}[result.classification] }}"></i>
+        <span class="meter-word">{{ t('result_' ~ result.classification|lower) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cards-2">
+    <div class="card">
+      <h3>Your plan</h3>
+      <ul class="detail-list">
+        <li><span>{{ t('result_planned') }}</span><strong>{{ check.planned_quantity }} {{ check.quantity_unit }}</strong></li>
+        <li><span>{{ t('result_field_area') }}</span><strong>{{ check.field_area }} {{ check.area_unit }}</strong></li>
+        <li><span>{{ t('result_rate') }}</span>
+          <strong>
+            {% if result.rate_per_acre %}
+              {% if check.quantity_unit in ('kg','g') %}{{ result.rate_per_acre }} kg/acre
+              {% else %}{{ result.rate_per_acre }} ml/acre{% endif %}
+            {% else %}—{% endif %}
+          </strong>
+        </li>
+        <li><span>Crop / stage</span><strong>{{ check.crop|titlecase }} — {{ check.growth_stage|titlecase }}</strong></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Recommendation</h3>
+      <ul class="detail-list">
+        <li><span>{{ t('result_recommended') }}</span><strong>{{ result.recommended or '—' }}</strong></li>
+        <li><span>{{ t('result_difference') }}</span>
+          <strong>{{ result.difference if result.difference is not none else '—' }}</strong></li>
+        <li><span>{{ t('result_source') }}</span>
+          <strong>
+            {% if result.rule and result.rule.source_url %}
+              <a href="{{ result.rule.source_url }}" target="_blank" rel="noopener">{{ result.rule.source_name }}</a>
+            {% elif result.rule %}
+              {{ result.rule.source_name }}
+            {% else %}
+              No applicable verified rule
+            {% endif %}
+          </strong>
+        </li>
+        <li><span>{{ t('result_status') }}</span>
+          <strong>
+            {% if check.is_demo %}
+              <span class="label label-demo">DEMO - NOT VERIFIED</span>
+            {% elif result.rule %}
+              <span class="label label-verified">{{ t('verified_label') }}</span>
+            {% else %}
+              <span class="label label-grey">UNVERIFIED</span>
+            {% endif %}
+          </strong>
+        </li>
+        {% if result.rule and result.rule.verification_date %}
+          <li><span>Verified on</span><strong>{{ result.rule.verification_date }}</strong></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Nutrient breakdown -->
+  {% if result.nutrients %}
+    <div class="card full-width">
+      <h3><i class="bi bi-flask"></i> Nutrient contribution (for your total planned quantity)</h3>
+      <div class="nutrient-row">
+        {% for nutrient, value in result.nutrients.items() %}
+          <div class="nutrient-box nutrient-{{ nutrient|lower }}">
+            <strong>{{ value }} {{ 'kg' if check.quantity_unit == 'kg' else 'g' }}</strong>
+            <span>{{ nutrient }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="muted small">Values are for the oxide forms P2O5 (phosphate) and K2O (potash),
+        the standard fertilizer units. They are NOT elemental phosphorus or potassium.</p>
+    </div>
+  {% endif %}
+
+  <!-- Simple explanation -->
+  <div class="card explanation full-width
+    {{ {'GREEN':'exp-green','YELLOW':'exp-yellow','RED':'exp-red','GREY':'exp-grey'}[result.classification] }}">
+    <h3><i class="bi bi-chat-square-text"></i> What this means for you</h3>
+    <p>{{ check.explanation }}</p>
+    {% if result.classification == 'GREY' %}
+      <p class="muted">This input is <strong>unverified</strong>: we do not have a rule for this
+      combination, so we will not guess. Please consult your local agriculture officer.</p>
+    {% endif %}
+  </div>
+
+  <div class="center-cta">
+    <a href="/chat" class="btn btn-outline"><i class="bi bi-chat-dots"></i> Ask Bhoomi AI about this result</a>
+    <a href="/checker" class="btn btn-primary">Run another check</a>
+  </div>
+</section>
+{% endblock %}

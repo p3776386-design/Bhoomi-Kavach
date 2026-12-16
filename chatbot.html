@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ t('chat_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1><i class="bi bi-chat-dots"></i> {{ t('chat_title') }}</h1>
+
+  {% if not ai_configured %}
+    <div class="demo-banner"><i class="bi bi-info-circle"></i> {{ t('chat_demo_banner') }}</div>
+  {% endif %}
+
+  <div class="chat-box card" id="chatBox">
+    {% if not messages %}
+      <div class="empty-state chat-empty">
+        <i class="bi bi-emoji-smile"></i>
+        <p>Namaste! Ask me anything about farming. Try: "What is NPK?" or
+          "Explain my checker result".</p>
+      </div>
+    {% endif %}
+    {% for m in messages %}
+      <div class="chat-msg {{ 'me' if m.role == 'user' else 'ai' }}">
+        {% if m.role == 'assistant' %}<i class="bi bi-shield-shaded-leaf"></i>{% endif %}
+        <div class="bubble">{{ m.message }}</div>
+        {% if m.role == 'user' %}<i class="bi bi-person"></i>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <form method="POST" action="/chat" class="chat-input-row">
+    {{ csrf_field }}
+    <input type="text" name="message" id="chatMessage" placeholder="{{ t('chat_placeholder') }}" required autocomplete="off">
+    <button type="button" class="btn btn-icon" id="voiceBtn" title="{{ t('chat_voice') }}">
+      <i class="bi bi-mic"></i>
+    </button>
+    <button type="submit" class="btn btn-primary">{{ t('chat_send') }}</button>
+  </form>
+  <form method="POST" action="/chat/clear" class="inline-form">
+    {{ csrf_field }}
+    <button type="submit" class="btn btn-outline btn-sm">Clear chat</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Voice input using the browser's speech recognition (English/Tamil where available).
+  (function () {
+    var btn = document.getElementById('voiceBtn');
+    var field = document.getElementById('chatMessage');
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      btn.addEventListener('click', function () {
+        alert('Speech recognition is not available in this browser. Please type your question instead.');
+      });
+      return;
+    }
+    var rec = new SR();
+    rec.lang = document.documentElement.lang === 'ta' ? 'ta-IN' : 'en-IN';
+    rec.onresult = function (e) { field.value = e.results[0][0].transcript; field.focus(); };
+    rec.onerror = function () { alert('Could not hear you. Please type your question instead.'); };
+    btn.addEventListener('click', function () { rec.start(); });
+  })();
+  // keep chat scrolled to the latest message
+  var box = document.getElementById('chatBox');
+  if (box) box.scrollTop = box.scrollHeight;
+</script>
+{% endblock %}

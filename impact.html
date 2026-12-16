@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t('impact_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page">
+  <h1><i class="bi bi-graph-up-arrow"></i> {{ t('impact_title') }}</h1>
+
+  <div class="grid dash-grid">
+    <div class="card score-card">
+      <div class="score-ring {{ 'good' if score >= 70 else ('ok' if score >= 40 else 'low') }}">
+        <strong>{{ score }}</strong><span>/ 100</span>
+      </div>
+      <p class="muted center">{{ t('impact_note') }}</p>
+    </div>
+
+    <div class="card">
+      <h3><i class="bi bi-list-check"></i> Factors affecting your score</h3>
+      <ul class="factor-list">
+        {% for kind, text in factors %}
+          <li class="factor-{{ kind }}">
+            <i class="bi {{ {'good':'bi-check-circle','warn':'bi-exclamation-triangle','bad':'bi-x-octagon'}[kind] }}"></i>
+            {{ text }}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% if history|length > 1 %}
+    <div class="card full-width">
+      <h3>Score history</h3>
+      <div class="history-bars">
+        {% for h in history %}
+          <div class="hbar" title="{{ h.at }}">
+            <div class="hbar-fill {{ 'good' if h.score >= 70 else ('ok' if h.score >= 40 else 'low') }}"
+                 style="height: {{ h.score }}%"></div>
+            <span>{{ h.score }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

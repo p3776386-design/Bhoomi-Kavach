@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhoomi Kavach — Check Before You Apply</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="landing-body">
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-icon"><i class="bi bi-shield-shaded-leaf"></i></span>
+      <span><strong>Bhoomi Kavach</strong><small>CHECK BEFORE YOU APPLY.</small></span>
+    </a>
+    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')"><i class="bi bi-list"></i></button>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#why">Why farmers need it</a>
+      <a href="/login" class="btn btn-outline">Login</a>
+      <a href="/register" class="btn btn-primary">Register</a>
+      <div class="lang-picker">
+        <a href="/set_language/en" class="active">EN</a>
+        <a href="/set_language/ta">த</a>
+        <a href="/set_language/hi">हि</a>
+      </div>
+      <button class="theme-toggle" id="themeToggle"><i class="bi bi-moon-stars"></i></button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="badge-demo">SMART AGRICULTURAL INPUT SAFETY ASSISTANT</div>
+      <h1>Check Before You Apply.</h1>
+      <p class="lead">Bhoomi Kavach is a safety checkpoint between your planned fertilizer or
+        pesticide and your field. Enter what you plan to apply — we compare it with verified
+        recommendations and warn you <strong>before</strong> you spend money or harm your soil.</p>
+      <div class="hero-actions">
+        <a href="/register" class="btn btn-primary btn-lg"><i class="bi bi-shield-check"></i> Start Free</a>
+        <a href="/login" class="btn btn-outline btn-lg">I already have an account</a>
+      </div>
+      <div class="hero-steps">
+        <div><i class="bi bi-1-circle"></i> Enter your plan</div>
+        <div><i class="bi bi-2-circle"></i> We check verified rules</div>
+        <div><i class="bi bi-3-circle"></i> Apply with confidence</div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-sun"></div>
+      <div class="hero-field">
+        <i class="bi bi-flower1"></i><i class="bi bi-flower2"></i><i class="bi bi-flower1"></i>
+        <i class="bi bi-flower3"></i><i class="bi bi-flower2"></i><i class="bi bi-flower1"></i>
+      </div>
+      <div class="hero-meter">
+        <div class="meter-mini green"></div>
+        <div class="meter-mini yellow"></div>
+        <div class="meter-mini red"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <h2>What Bhoomi Kavach does</h2>
+    <div class="grid cards-3">
+      <div class="card feature">
+        <i class="bi bi-clipboard2-check"></i>
+        <h3>Safety Checker</h3>
+        <p>Compare your planned fertilizer or pesticide quantity with verified recommendations.
+          Green, yellow, red or grey — you know before you apply.</p>
+      </div>
+      <div class="card feature">
+        <i class="bi bi-chat-dots"></i>
+        <h3>Bhoomi AI Assistant</h3>
+        <p>Ask farming questions in simple English or Tamil. Voice input supported.</p>
+      </div>
+      <div class="card feature">
+        <i class="bi bi-cloud-rain"></i>
+        <h3>Weather Warnings</h3>
+        <p>"DO NOT APPLY NOW" warnings when rain or strong wind is forecast in the next 24 hours.</p>
+      </div>
+      <div class="card feature">
+        <i class="bi bi-book"></i>
+        <h3>Farming Diary</h3>
+        <p>Record every application with date, quantity and field details. Your full history,
+          always available.</p>
+      </div>
+      <div class="card feature">
+        <i class="bi bi-recycle"></i>
+        <h3>Natural Alternatives</h3>
+        <p>Suggestions based on what you actually have — cattle, compost, vermicompost and your budget.</p>
+      </div>
+      <div class="card feature">
+        <i class="bi bi-graph-up-arrow"></i>
+        <h3>Land Impact Score</h3>
+        <p>An indicative score out of 100 that reflects your recorded input practices over time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="section section-alt">
+    <h2>How it works</h2>
+    <div class="grid cards-3">
+      <div class="card step"><span class="step-num">1</span>
+        <h3>Register with your phone</h3>
+        <p>No email needed. Just your phone number and a simple verification code.</p></div>
+      <div class="card step"><span class="step-num">2</span>
+        <h3>Set up your profile</h3>
+        <p>Your crop, soil type, farm size and what organic inputs you have available.</p></div>
+      <div class="card step"><span class="step-num">3</span>
+        <h3>Check before you apply</h3>
+        <p>Enter the input and quantity you plan to use. Get a clear green / yellow / red answer
+          with a simple explanation, in plain language.</p></div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section id="why" class="section">
+    <h2>Why farmers need it</h2>
+    <div class="grid cards-2">
+      <div class="card">
+        <i class="bi bi-cash-coin why-icon"></i>
+        <h3>Stop wasting money</h3>
+        <p>Applying more than the recommendation does not increase yield — it wastes money
+          that could feed your family or educate your children.</p>
+      </div>
+      <div class="card">
+        <i class="bi bi-heart-pulse why-icon"></i>
+        <h3>Protect your soil and health</h3>
+        <p>Excess chemicals damage soil life, pollute water and can harm you during application.
+          The right quantity is the safe quantity.</p>
+      </div>
+    </div>
+    <div class="center-cta">
+      <a href="/register" class="btn btn-primary btn-lg">Create your free account</a>
+    </div>
+  </section>
+
+  <footer>
+    <p><i class="bi bi-shield-shaded-leaf"></i> Bhoomi Kavach — a prototype built to support responsible farming.</p>
+  </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ t('diary_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page">
+  <h1><i class="bi bi-journal-text"></i> {{ t('diary_title') }}</h1>
+
+  <form method="POST" action="/diary" class="card form-card">
+    {{ csrf_field }}
+    <input type="hidden" name="action" value="add">
+    <h3>{{ t('diary_add') }}</h3>
+    <div class="form-grid">
+      <div>
+        <label>Type</label>
+        <select name="entry_type">
+          <option value="fertilizer">Fertilizer</option>
+          <option value="pesticide">Pesticide</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label>Input Name *</label>
+        <input type="text" name="input_name" required>
+      </div>
+      <div>
+        <label>Quantity *</label>
+        <input type="number" step="0.001" name="quantity" required>
+      </div>
+      <div>
+        <label>Unit</label>
+        <select name="quantity_unit">
+          <option value="kg">kg</option><option value="g">g</option>
+          <option value="ml">ml</option><option value="litre">litre</option>
+        </select>
+      </div>
+      <div>
+        <label>Field Area</label>
+        <input type="number" step="0.01" name="field_area">
+      </div>
+      <div>
+        <label>Area Unit</label>
+        <select name="area_unit">
+          <option value="acre">Acre</option><option value="hectare">Hectare</option>
+        </select>
+      </div>
+      <div>
+        <label>Crop</label>
+        <input type="text" name="crop">
+      </div>
+      <div>
+        <label>Date *</label>
+        <input type="date" name="applied_on" value="{{ today }}" required>
+      </div>
+      <div class="span-2">
+        <label>Notes</label>
+        <input type="text" name="notes" placeholder="any notes about this application">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save entry</button>
+  </form>
+
+  {% if entries %}
+    <div class="card full-width">
+      <h3>Your records ({{ entries|length }})</h3>
+      <table class="table">
+        <thead><tr><th>Date</th><th>Type</th><th>Input</th><th>Quantity</th><th>Field</th><th>Notes</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for e in entries %}
+          <tr>
+            <td>{{ e.applied_on }}</td>
+            <td>{{ e.entry_type|titlecase }}</td>
+            <td>{{ e.input_name|titlecase }}</td>
+            <td>{{ e.quantity }} {{ e.quantity_unit }}</td>
+            <td>{{ e.field_area or '—' }} {{ e.area_unit or '' }}</td>
+            <td>{{ e.notes or '—' }}</td>
+            <td class="actions">
+              <details>
+                <summary class="btn btn-outline btn-sm">Edit</summary>
+                <form method="POST" action="/diary" class="edit-form">
+    {{ csrf_field }}
+                  <input type="hidden" name="action" value="edit">
+                  <input type="hidden" name="entry_id" value="{{ e.id }}">
+                  <input type="text" name="input_name" value="{{ e.input_name }}" required>
+                  <input type="number" step="0.001" name="quantity" value="{{ e.quantity }}" required>
+                  <input type="date" name="applied_on" value="{{ e.applied_on }}" required>
+                  <input type="text" name="notes" value="{{ e.notes or '' }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                </form>
+              </details>
+              <form method="POST" action="/diary" onsubmit="return confirm('Delete this diary entry?');">
+    {{ csrf_field }}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="entry_id" value="{{ e.id }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card full-width">
+      <div class="empty-state"><i class="bi bi-journal"></i>
+        <p>No diary entries yet. Record your first application above — your history helps
+          the Land Impact Score and future checks.</p></div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

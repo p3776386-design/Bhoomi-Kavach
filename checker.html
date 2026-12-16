@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ t('checker_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page">
+  <h1><i class="bi bi-clipboard2-check"></i> {{ t('checker_title') }}</h1>
+  <p class="muted">{{ t('checker_subtitle') }}</p>
+
+  <div class="demo-banner">
+    <i class="bi bi-info-circle"></i> Want to see how the safety meter works? Pick one of the
+    three fictional demo inputs below. Demo results are clearly labelled
+    <strong>DEMO - NOT VERIFIED</strong> and are never real agricultural advice.
+  </div>
+
+  <form method="POST" action="/checker" class="card form-card">
+    {{ csrf_field }}
+    <div class="form-grid">
+      <div>
+        <label for="crop">{{ t('checker_crop') }} *</label>
+        <input type="text" id="crop" name="crop" list="cropList" required>
+        <datalist id="cropList">
+          <option value="rice"><option value="cotton"><option value="wheat">
+          <option value="maize"><option value="sugarcane"><option value="groundnut">
+        </datalist>
+      </div>
+      <div>
+        <label for="growth_stage">{{ t('checker_stage') }} *</label>
+        <select id="growth_stage" name="growth_stage" required>
+          <option value="sowing">Sowing</option>
+          <option value="transplanting">Transplanting</option>
+          <option value="vegetative">Vegetative</option>
+          <option value="tillering">Tillering</option>
+          <option value="flowering">Flowering</option>
+          <option value="fruiting">Fruiting</option>
+        </select>
+      </div>
+      <div>
+        <label for="field_area">{{ t('checker_area') }} *</label>
+        <input type="number" id="field_area" name="field_area" step="0.01" min="0.01" required>
+      </div>
+      <div>
+        <label for="area_unit">{{ t('checker_area_unit') }} *</label>
+        <select id="area_unit" name="area_unit">
+          <option value="acre">Acre</option>
+          <option value="hectare">Hectare</option>
+        </select>
+      </div>
+      <div>
+        <label for="soil_type">{{ t('checker_soil') }}</label>
+        <select id="soil_type" name="soil_type">
+          <option value="">—</option>
+          <option value="red soil">Red soil</option>
+          <option value="black soil">Black soil</option>
+          <option value="alluvial">Alluvial</option>
+          <option value="sandy">Sandy</option>
+          <option value="loamy">Loamy</option>
+        </select>
+      </div>
+      <div>
+        <label for="irrigation_type">{{ t('checker_irrigation') }}</label>
+        <select id="irrigation_type" name="irrigation_type">
+          <option value="">—</option>
+          <option value="rainfed">Rainfed</option>
+          <option value="canal">Canal</option>
+          <option value="borewell">Borewell</option>
+          <option value="drip">Drip</option>
+          <option value="sprinkler">Sprinkler</option>
+        </select>
+      </div>
+      <div>
+        <label for="input_name">{{ t('checker_input') }} *</label>
+        <input type="text" id="input_name" name="input_name" list="inputList" required>
+        <datalist id="inputList">
+          <option value="urea"><option value="dap"><option value="mop">
+          <option value="neem oil">
+        </datalist>
+      </div>
+      <div>
+        <label for="planned_quantity">{{ t('checker_quantity') }} *</label>
+        <input type="number" id="planned_quantity" name="planned_quantity" step="0.001" min="0.001" required>
+      </div>
+      <div>
+        <label for="quantity_unit">{{ t('checker_quantity_unit') }} *</label>
+        <select id="quantity_unit" name="quantity_unit">
+          <option value="kg">kg</option>
+          <option value="g">g</option>
+          <option value="ml">ml</option>
+          <option value="litre">litre</option>
+        </select>
+      </div>
+      <div>
+        <label for="application_method">{{ t('checker_method') }}</label>
+        <select id="application_method" name="application_method">
+          <option value="">—</option>
+          <option value="basal">Basal</option>
+          <option value="top dressing">Top dressing</option>
+          <option value="spray">Spray</option>
+          <option value="soil application">Soil application</option>
+        </select>
+      </div>
+      <div class="span-2">
+        <label for="previous_applications">{{ t('checker_previous') }}</label>
+        <input type="text" id="previous_applications" name="previous_applications"
+               placeholder="e.g. applied urea 10 days ago">
+      </div>
+      <div class="span-2">
+        <label for="soil_card">{{ t('checker_soilcard') }}</label>
+        <div class="soilcard-row">
+          <input type="number" step="0.1" id="soil_card" name="soil_n" placeholder="N value (kg/ha)">
+          <input type="number" step="0.1" name="soil_p" placeholder="P value (kg/ha)">
+          <input type="number" step="0.1" name="soil_k" placeholder="K value (kg/ha)">
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-picker">
+      <h4><i class="bi bi-braces"></i> Demo inputs (fictional — for demonstration only)</h4>
+      <label class="radio-opt"><input type="radio" name="demo_input" value=""> None — use my real input above</label>
+      <label class="radio-opt"><input type="radio" name="demo_input" value="demo input a"> Demo Input A (range rule)</label>
+      <label class="radio-opt"><input type="radio" name="demo_input" value="demo input b"> Demo Input B (single-value rule)</label>
+      <label class="radio-opt"><input type="radio" name="demo_input" value="demo input c"> Demo Input C (spray range rule)</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg btn-block">{{ t('checker_submit') }}</button>
+  </form>
+</section>
+{% endblock %}

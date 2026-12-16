@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t('alternatives_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page">
+  <h1><i class="bi bi-recycle"></i> {{ t('alternatives_title') }}</h1>
+  <div class="demo-banner">
+    <i class="bi bi-info-circle"></i> {{ t('alternatives_note') }}
+  </div>
+
+  <div class="grid cards-2">
+    {% for s in suggestions %}
+      <div class="card">
+        <h3><i class="bi bi-hand-thumbs-up"></i> {{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="center-cta">
+    <a href="/profile" class="btn btn-outline">Update what you have available</a>
+  </div>
+</section>
+{% endblock %}

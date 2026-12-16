@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ t('profile_title') }} — Bhoomi Kavach{% endblock %}
+{% block content %}
+<section class="page">
+  <h1><i class="bi bi-person-gear"></i> {{ t('profile_title') }}</h1>
+  <form method="POST" action="/profile" class="card form-card">
+    {{ csrf_field }}
+    <div class="form-grid">
+      <div>
+        <label>Name</label>
+        <input type="text" value="{{ user.name }}" disabled>
+        <small class="muted">Phone: {{ user.phone }}</small>
+      </div>
+      <div>
+        <label for="location">Village / Location</label>
+        <input type="text" id="location" name="location" value="{{ profile.location if profile else '' }}">
+      </div>
+      <div>
+        <label for="preferred_language">Preferred Language</label>
+        <select id="preferred_language" name="preferred_language">
+          <option value="en" {{ 'selected' if profile and profile.preferred_language == 'en' }}>English</option>
+          <option value="ta" {{ 'selected' if profile and profile.preferred_language == 'ta' }}>தமிழ் / Tamil</option>
+          <option value="hi" {{ 'selected' if profile and profile.preferred_language == 'hi' }}>हिन्दी / Hindi</option>
+        </select>
+      </div>
+      <div>
+        <label for="farm_size">Farm Size</label>
+        <input type="number" step="0.01" id="farm_size" name="farm_size" value="{{ profile.farm_size if profile and profile.farm_size else '' }}">
+      </div>
+      <div>
+        <label for="farm_size_unit">Farm Size Unit</label>
+        <select id="farm_size_unit" name="farm_size_unit">
+          <option value="acre" {{ 'selected' if profile and profile.farm_size_unit == 'acre' }}>Acre</option>
+          <option value="hectare" {{ 'selected' if profile and profile.farm_size_unit == 'hectare' }}>Hectare</option>
+        </select>
+      </div>
+      <div>
+        <label for="crop">Main Crop</label>
+        <input type="text" id="crop" name="crop" value="{{ profile.crop if profile else '' }}">
+      </div>
+      <div>
+        <label for="soil_type">Soil Type</label>
+        <select id="soil_type" name="soil_type">
+          {% for s in ['red soil','black soil','alluvial','sandy','loamy'] %}
+            <option value="{{ s }}" {{ 'selected' if profile and profile.soil_type == s }}>{{ s|titlecase }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="irrigation_type">Irrigation Type</label>
+        <select id="irrigation_type" name="irrigation_type">
+          {% for i in ['rainfed','canal','borewell','drip','sprinkler'] %}
+            <option value="{{ i }}" {{ 'selected' if profile and profile.irrigation_type == i }}>{{ i|titlecase }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="cattle_count">Number of Cattle</label>
+        <input type="number" min="0" id="cattle_count" name="cattle_count" value="{{ profile.cattle_count if profile and profile.cattle_count else 0 }}">
+      </div>
+      <div>
+        <label for="budget_inr">Approximate Farming Budget (INR)</label>
+        <input type="number" min="0" step="1" id="budget_inr" name="budget_inr" value="{{ profile.budget_inr if profile and profile.budget_inr else '' }}">
+      </div>
+    </div>
+
+    <fieldset class="checkbox-group">
+      <legend>What organic inputs do you actually have available?</legend>
+      <label class="check-opt"><input type="checkbox" name="has_farmyard_manure" {{ 'checked' if profile and profile.has_farmyard_manure }}> Farmyard manure</label>
+      <label class="check-opt"><input type="checkbox" name="has_compost" {{ 'checked' if profile and profile.has_compost }}> Compost</label>
+      <label class="check-opt"><input type="checkbox" name="has_vermicompost" {{ 'checked' if profile and profile.has_vermicompost }}> Vermicompost</label>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary btn-lg">{{ t('profile_save') }}</button>
+  </form>
+</section>
+{% endblock %}
