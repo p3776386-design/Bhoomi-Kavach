@@ -1,8 +1,7 @@
 
 """
 Bhoomi Kavach - Configuration
-All settings in one place.
-API keys are read from environment variables.
+All settings are read from environment variables.
 Never put real API keys in this file.
 """
 
@@ -10,7 +9,6 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Flask session secret
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
     "bhoomi-kavach-dev-secret-change-me"
@@ -21,15 +19,14 @@ class Config:
 
     SECRET_KEY = SECRET_KEY
 
-    # Database storage
-    DATABASE = (
-        "/tmp/bhoomi_kavach.db"
-        if os.environ.get("VERCEL")
-        else os.path.join(
-            BASE_DIR,
-            "database",
-            "bhoomi_kavach.db"
-        )
+    # Supabase PostgreSQL connection
+    DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+    # SQLite database for local development and testing
+    DATABASE = os.path.join(
+        BASE_DIR,
+        "database",
+        "bhoomi_kavach.db"
     )
 
     # Upload storage
