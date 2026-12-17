@@ -11,7 +11,7 @@ from flask import g, current_app
 
 
 class PostgreSQLConnection:
-    """Small adapter to support existing SQLite-style queries."""
+    """Adapter for existing SQLite-style queries using PostgreSQL."""
 
     def __init__(self, connection):
         self.connection = connection
@@ -46,7 +46,19 @@ def get_db():
             g.db = PostgreSQLConnection(connection)
 
         else:
+            # Never silently use temporary SQLite storage on Vercel.
+            if os.environ.get("VERCEL"):
+                raise RuntimeError(
+                    "DATABASE_URL is missing. Configure Supabase "
+                    "DATABASE_URL in Vercel environment variables."
+                )
+
             database_path = current_app.config["DATABASE"]
+
+            os.makedirs(
+                os.path.dirname(database_path),
+                exist_ok=True
+            )
 
             connection = sqlite3.connect(database_path)
             connection.row_factory = sqlite3.Row
@@ -160,9 +172,19 @@ def init_db(app):
     if app.config.get("DATABASE_URL"):
         return
 
+    if os.environ.get("VERCEL"):
+        raise RuntimeError(
+            "DATABASE_URL is required on Vercel. "
+            "Please configure the Supabase connection."
+        )
+
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    connection = sqlite3.connect(app.config["DATABASE"])
+    database_path = app.config["DATABASE"]
+
+    os.makedirs(os.path.dirname(database_path), exist_ok=True)
+
+    connection = sqlite3.connect(database_path)
     connection.executescript(SCHEMA)
     connection.commit()
     connection.close()
