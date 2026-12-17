@@ -3,3 +3,4 @@ flask>=3.0
 requests>=2.31
 google-genai
 python-dotenv
+psycopg[binary]>=3.2
