@@ -89,11 +89,15 @@ def register():
             return redirect("/login")
 
         cursor = db.execute(
-            "INSERT INTO users (phone, name) VALUES (?, ?)",
+            """
+            INSERT INTO users (phone, name)
+            VALUES (?, ?)
+            RETURNING id
+            """,
             (phone, name)
         )
 
-        user_id = cursor.lastrowid
+        user_id = cursor.fetchone()["id"]
 
         db.execute(
             "INSERT INTO farmer_profiles (user_id) VALUES (?)",
@@ -141,20 +145,18 @@ def login():
         otp = f"{random.randint(0, 999999):06d}"
         now = datetime.utcnow()
 
+        expires_at = (
+            now + timedelta(
+                seconds=current_app.config["OTP_EXPIRY_SECONDS"]
+            )
+        ).strftime("%Y-%m-%d %H:%M:%S")
+
         db.execute(
             """
             INSERT INTO otp_codes (phone, code, expires_at)
             VALUES (?, ?, ?)
             """,
-            (
-                phone,
-                otp,
-                (
-                    now + timedelta(
-                        seconds=current_app.config["OTP_EXPIRY_SECONDS"]
-                    )
-                ).strftime("%Y-%m-%d %H:%M:%S")
-            )
+            (phone, otp, expires_at)
         )
 
         db.commit()
@@ -253,20 +255,18 @@ def resend_otp():
     otp = f"{random.randint(0, 999999):06d}"
     now = datetime.utcnow()
 
+    expires_at = (
+        now + timedelta(
+            seconds=current_app.config["OTP_EXPIRY_SECONDS"]
+        )
+    ).strftime("%Y-%m-%d %H:%M:%S")
+
     db.execute(
         """
         INSERT INTO otp_codes (phone, code, expires_at)
         VALUES (?, ?, ?)
         """,
-        (
-            phone,
-            otp,
-            (
-                now + timedelta(
-                    seconds=current_app.config["OTP_EXPIRY_SECONDS"]
-                )
-            ).strftime("%Y-%m-%d %H:%M:%S")
-        )
+        (phone, otp, expires_at)
     )
 
     db.commit()
