@@ -11,13 +11,8 @@ from datetime import datetime, timedelta
 from functools import wraps
 
 from flask import (
-    Blueprint,
-    render_template,
-    request,
-    redirect,
-    session,
-    flash,
-    current_app
+    Blueprint, render_template, request, redirect,
+    session, flash, current_app
 )
 
 from database.db import get_db
@@ -29,6 +24,7 @@ PHONE_RE = re.compile(r"^[6-9]\d{9}$")
 
 def current_user():
     """Return the logged-in user, or None if the user no longer exists."""
+
     user_id = session.get("user_id")
 
     if not user_id:
@@ -44,6 +40,7 @@ def current_user():
 
 def login_required(f):
     """Protect routes that require a valid logged-in user."""
+
     @wraps(f)
     def wrapper(*args, **kwargs):
         user = current_user()
@@ -59,7 +56,9 @@ def login_required(f):
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
+
     if request.method == "POST":
+
         name = request.form.get("name", "").strip()
         phone = request.form.get("phone", "").strip()
 
@@ -118,7 +117,9 @@ def register():
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
+
     if request.method == "POST":
+
         phone = request.form.get("phone", "").strip()
 
         if not PHONE_RE.match(phone):
@@ -143,10 +144,10 @@ def login():
             return render_template("login.html")
 
         otp = f"{random.randint(0, 999999):06d}"
-        now = datetime.utcnow()
 
         expires_at = (
-            now + timedelta(
+            datetime.utcnow()
+            + timedelta(
                 seconds=current_app.config["OTP_EXPIRY_SECONDS"]
             )
         ).strftime("%Y-%m-%d %H:%M:%S")
@@ -171,12 +172,14 @@ def login():
 
 @auth_bp.route("/otp", methods=["GET", "POST"])
 def verify_otp():
+
     phone = session.get("otp_phone")
 
     if not phone:
         return redirect("/login")
 
     if request.method == "POST":
+
         entered = request.form.get("otp", "").strip()
 
         db = get_db()
@@ -212,10 +215,12 @@ def verify_otp():
             return redirect("/login")
 
         if entered != record["code"]:
+
             db.execute(
                 "UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?",
                 (record["id"],)
             )
+
             db.commit()
 
             flash("Incorrect OTP. Please try again.", "error")
@@ -245,6 +250,7 @@ def verify_otp():
 
 @auth_bp.route("/resend_otp")
 def resend_otp():
+
     phone = session.get("otp_phone")
 
     if not phone:
@@ -253,10 +259,10 @@ def resend_otp():
     db = get_db()
 
     otp = f"{random.randint(0, 999999):06d}"
-    now = datetime.utcnow()
 
     expires_at = (
-        now + timedelta(
+        datetime.utcnow()
+        + timedelta(
             seconds=current_app.config["OTP_EXPIRY_SECONDS"]
         )
     ).strftime("%Y-%m-%d %H:%M:%S")
