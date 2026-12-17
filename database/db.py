@@ -1,22 +1,65 @@
+
 """
-Bhoomi Kavach - SQLite database helpers
-Simple connection helper + schema creation. Uses sqlite3 with foreign keys on.
+Bhoomi Kavach - Database connection helpers
+SQLite for local testing and PostgreSQL for Supabase.
 """
+
+import os
 import sqlite3
+
 from flask import g, current_app
+
+
+class PostgreSQLConnection:
+    """Small adapter to support existing SQLite-style queries."""
+
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, params=()):
+        query = query.replace("?", "%s")
+        return self.connection.execute(query, params)
+
+    def commit(self):
+        self.connection.commit()
+
+    def close(self):
+        self.connection.close()
 
 
 def get_db():
     """Return one database connection per request."""
+
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
+        database_url = current_app.config.get("DATABASE_URL")
+
+        if database_url:
+            import psycopg
+            from psycopg.rows import dict_row
+
+            connection = psycopg.connect(
+                database_url,
+                row_factory=dict_row,
+                connect_timeout=10
+            )
+
+            g.db = PostgreSQLConnection(connection)
+
+        else:
+            database_path = current_app.config["DATABASE"]
+
+            connection = sqlite3.connect(database_path)
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+
+            g.db = connection
+
     return g.db
 
 
 def close_db(e=None):
     db = g.pop("db", None)
+
     if db is not None:
         db.close()
 
@@ -65,8 +108,8 @@ CREATE TABLE IF NOT EXISTS input_checks (
     field_area REAL NOT NULL,
     area_unit TEXT NOT NULL,
     application_method TEXT,
-    classification TEXT NOT NULL,          -- GREEN / YELLOW / RED / GREY
-    is_demo INTEGER NOT NULL DEFAULT 0,    -- 1 = demo rule, never verified
+    classification TEXT NOT NULL,
+    is_demo INTEGER NOT NULL DEFAULT 0,
     explanation TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -74,7 +117,7 @@ CREATE TABLE IF NOT EXISTS input_checks (
 CREATE TABLE IF NOT EXISTS farming_diary (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    entry_type TEXT NOT NULL,              -- fertilizer / pesticide / other
+    entry_type TEXT NOT NULL,
     input_name TEXT NOT NULL,
     quantity REAL NOT NULL,
     quantity_unit TEXT NOT NULL,
@@ -89,7 +132,7 @@ CREATE TABLE IF NOT EXISTS farming_diary (
 CREATE TABLE IF NOT EXISTS chat_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role TEXT NOT NULL,                    -- 'user' or 'assistant'
+    role TEXT NOT NULL,
     message TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -112,11 +155,14 @@ CREATE TABLE IF NOT EXISTS impact_scores (
 
 
 def init_db(app):
-    """Create all tables if they do not exist yet."""
-    import os
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-    conn = sqlite3.connect(app.config["DATABASE"])
-    conn.executescript(SCHEMA)
-    conn.commit()
-    conn.close()
+    """Initialize SQLite locally. Supabase tables are created separately."""
 
+    if app.config.get("DATABASE_URL"):
+        return
+
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    connection = sqlite3.connect(app.config["DATABASE"])
+    connection.executescript(SCHEMA)
+    connection.commit()
+    connection.close()
